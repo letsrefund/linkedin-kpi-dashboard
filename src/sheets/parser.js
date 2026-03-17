@@ -77,7 +77,7 @@ function computeMonthlyIst(posts, profileViews) {
   const monthPosts = posts.filter(p => inCurrentMonth(p.date));
   const engagements = monthPosts.reduce((s, p) => s + (p.likes || 0) + (p.comments || 0), 0);
 
-  // Ø Impressionen / Post = average impressions for posts this month
+  // Impressionen = average impressions for posts this month
   const impressionen_post = monthPosts.length > 0
     ? Math.round(monthPosts.reduce((s, p) => s + (p.impressions || 0), 0) / monthPosts.length)
     : null;
@@ -134,7 +134,7 @@ function parseDashboard(rows, monthlyIst = {}) {
     since: 'seit Februar 2025',
     kpis: [
       makeKpi('Follower',              cell(rows, 6, 1),             sollAll('marten', 5)),
-      makeKpi('Ø Impressionen / Post', monthlyIst.impressionen_post, sollAll('marten', 7)),
+      makeKpi('Impressionen', monthlyIst.impressionen_post, sollAll('marten', 7)),
       makeKpi('Engagements / Monat',   monthlyIst.engagements,       sollAll('marten', 9)),
       makeKpi('Profilabrufe / Monat',  monthlyIst.profilabrufe,      sollAll('marten', 11)),
       makeKpi('ICP Likes & Comments',  cell(rows, 14, 1),            sollAll('marten', 13)),
@@ -149,7 +149,7 @@ function parseDashboard(rows, monthlyIst = {}) {
     since: 'seit 10. März 2026',
     kpis: [
       makeKpi('Follower',              cell(rows, 6, 7),  sollAll('robert', 5)),
-      makeKpi('Ø Impressionen / Post', null,              sollAll('robert', 7)),
+      makeKpi('Impressionen', null,              sollAll('robert', 7)),
       makeKpi('Engagements / Monat',   null,              sollAll('robert', 9)),
       makeKpi('Profilabrufe / Monat',  null,              sollAll('robert', 11)),
       makeKpi('ICP Likes & Comments',  cell(rows, 14, 7), sollAll('robert', 13)),
