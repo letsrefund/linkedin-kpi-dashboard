@@ -10,5 +10,5 @@ window.api = {
   getProfileViews: () => fetchApi('/api/profile-views'),
   getEngagements:  () => fetchApi('/api/engagements'),
   getPipeline:     () => fetchApi('/api/pipeline'),
-  clearCache:      () => fetch('/api/cache/clear', { method: 'POST', headers: { 'x-api-key': 'refund-admin-2026' } }),
+  clearCache:      () => fetch('/api/cache/clear', { method: 'POST', headers: { 'x-api-key': 'berlinofficecrew' } }),
 };
