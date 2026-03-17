@@ -232,26 +232,33 @@ function parsePosts(rows) {
 }
 
 // ── Profile Views ─────────────────────────────────────────────────────────────
-// Row 0: headers, cols: [Marten views, Date] repeated, [Follower, Date]
-// Actual data in rows 1-7: [views, date, ,, ,, ,, Robert views, date, , followers, date]
+// Col layout (0-indexed):
+//   A(0)/B(1)   = Marten profile views / date
+//   I(8)/J(9)   = re:fund profile views / date
+//   L(11)/M(12) = Marten follower count / date
+//   P(15)/Q(16) = Robert profile views / date
 function parseProfileViews(rows) {
-  const result = { marten: [], robert: [], followers: [] };
+  const result = { marten: [], robert: [], refund: [], followers: [] };
 
   for (let i = 1; i < rows.length; i++) {
     const row = rows[i];
     if (!row) continue;
 
-    // Marten views (col 0 = views, col 1 = date)
+    // Marten views (col A=0, B=1)
     if (row[0] && row[1]) {
       result.marten.push({ date: String(row[1]), views: Number(row[0]) || 0 });
     }
-    // Robert views (col 8 = views, col 9 = date)
+    // re:fund views (col I=8, J=9)
     if (row[8] && row[9]) {
-      result.robert.push({ date: String(row[9]), views: Number(row[8]) || 0 });
+      result.refund.push({ date: String(row[9]), views: Number(row[8]) || 0 });
     }
-    // Follower count (col 11 = count, col 12 = date)
+    // Marten follower count (col L=11, M=12)
     if (row[11] && row[12]) {
       result.followers.push({ date: String(row[12]), count: Number(row[11]) || 0 });
+    }
+    // Robert views (col P=15, Q=16)
+    if (row[15] && row[16]) {
+      result.robert.push({ date: String(row[16]), views: Number(row[15]) || 0 });
     }
   }
 

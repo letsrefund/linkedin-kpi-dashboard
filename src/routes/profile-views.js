@@ -7,7 +7,7 @@ router.get('/', async (req, res) => {
   try {
     const cached = cache.get('profile-views');
     if (cached) return res.json(cached);
-    const rows = await getSheetRange('Profile Views', 'A1:M20');
+    const rows = await getSheetRange('Profile Views', 'A1:R20');
     const data = parseProfileViews(rows);
     cache.set('profile-views', data);
     res.json(data);

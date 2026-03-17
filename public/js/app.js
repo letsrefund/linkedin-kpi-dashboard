@@ -287,7 +287,7 @@ function renderProfileViewsCharts() {
   destroyChart('robert-views-chart');
   const ctx2 = document.getElementById('robert-views-chart')?.getContext('2d');
   if (ctx2) {
-    const has = pv.robert.length > 0;
+    const has = pv.robert && pv.robert.length > 0;
     if (has) {
       chartInstances['robert-views-chart'] = charts.createLineChart(ctx2,
         pv.robert.map(d => d.date),
@@ -304,6 +304,30 @@ function renderProfileViewsCharts() {
     } else {
       document.getElementById('robert-views-chart').parentElement.innerHTML =
         '<p class="empty">Noch keine Daten für Robert</p>';
+    }
+  }
+
+  // re:fund views chart
+  destroyChart('refund-views-chart');
+  const ctx4 = document.getElementById('refund-views-chart')?.getContext('2d');
+  if (ctx4) {
+    const hasRefund = pv.refund && pv.refund.length > 0;
+    if (hasRefund) {
+      chartInstances['refund-views-chart'] = charts.createLineChart(ctx4,
+        pv.refund.map(d => d.date),
+        [{
+          label: 'Profilabrufe (re:fund)',
+          data: pv.refund.map(d => d.views),
+          borderColor: '#8b5cf6',
+          backgroundColor: 'rgba(139,92,246,0.1)',
+          fill: true,
+          tension: 0.3,
+          pointRadius: 4,
+        }]
+      );
+    } else {
+      document.getElementById('refund-views-chart').parentElement.innerHTML =
+        '<p class="empty">Noch keine Daten für re:fund</p>';
     }
   }
 
