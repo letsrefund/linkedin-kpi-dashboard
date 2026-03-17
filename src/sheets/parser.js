@@ -54,11 +54,14 @@ function makeKpi(label, ist, sollAll, unit = '') {
 function parseDate(v) {
   if (!v) return null;
   const s = String(v).trim();
-  // ISO or JS date string
+  // ISO: YYYY-MM-DD
   if (s.match(/^\d{4}-\d{2}-\d{2}/)) return new Date(s.substring(0, 10));
-  // German DD.MM.YYYY
-  const m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
-  if (m) return new Date(`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`);
+  // German: DD.MM.YYYY
+  const de = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  if (de) return new Date(`${de[3]}-${de[2].padStart(2,'0')}-${de[1].padStart(2,'0')}`);
+  // US: M/D/YYYY or MM/DD/YYYY
+  const us = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (us) return new Date(`${us[3]}-${us[1].padStart(2,'0')}-${us[2].padStart(2,'0')}`);
   return null;
 }
 

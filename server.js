@@ -52,7 +52,9 @@ app.post('/api/cache/clear', (req, res) => {
 app.get('/api/debug/sheets', async (req, res) => {
   try {
     const { getSheetRange } = require('./src/sheets/client');
-    const rows = await getSheetRange('Dashboard', 'A1:Q20');
+    const sheet = req.query.sheet || 'Dashboard';
+    const range = req.query.range || 'A1:Q20';
+    const rows = await getSheetRange(sheet, range);
     res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
