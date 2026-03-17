@@ -62,25 +62,41 @@ function parseDate(v) {
   return null;
 }
 
-// Compute monthly IST values from posts + profile views for current month
+// Compute monthly/quarterly IST values from posts + profile views
 function computeMonthlyIst(posts, profileViews) {
   const now = new Date();
   const cm = now.getMonth();
   const cy = now.getFullYear();
+
+  const currentQ   = detectCurrentQuarter(); // 0-indexed
+  const qStart     = currentQ * 3;           // first month of current quarter
+  const qEnd       = qStart + 2;             // last month of current quarter
 
   const inCurrentMonth = (dateVal) => {
     const d = parseDate(dateVal);
     return d && d.getMonth() === cm && d.getFullYear() === cy;
   };
 
-  // Engagements / Monat = likes + comments for all posts this month
-  const monthPosts = posts.filter(p => inCurrentMonth(p.date));
-  const engagements = monthPosts.reduce((s, p) => s + (p.likes || 0) + (p.comments || 0), 0);
+  const inCurrentQuarter = (dateVal) => {
+    const d = parseDate(dateVal);
+    return d && d.getFullYear() === cy && d.getMonth() >= qStart && d.getMonth() <= qEnd;
+  };
 
-  // Impressionen = average impressions for posts this month
-  const impressionen_post = monthPosts.length > 0
-    ? Math.round(monthPosts.reduce((s, p) => s + (p.impressions || 0), 0) / monthPosts.length)
-    : null;
+  // Engagements / Monat = likes + comments for Marten posts this month
+  const martenMonthPosts = posts.filter(p => inCurrentMonth(p.date) && /marten/i.test(p.account));
+  const engagements = martenMonthPosts.reduce((s, p) => s + (p.likes || 0) + (p.comments || 0), 0);
+
+  // Impressionen per account = total impressions for all posts published in current quarter
+  const qPosts = posts.filter(p => inCurrentQuarter(p.date));
+  const sumImpFor = (pattern) => {
+    const acc = qPosts.filter(p => new RegExp(pattern, 'i').test(p.account));
+    return acc.length > 0 ? acc.reduce((s, p) => s + (p.impressions || 0), 0) : null;
+  };
+  const impressionen = {
+    marten: sumImpFor('marten'),
+    robert: sumImpFor('robert'),
+    refund: sumImpFor('re.fund|refund'),
+  };
 
   // Profilabrufe / Monat = latest profile view entry in current month (or most recent overall)
   const views = (profileViews && profileViews.marten) || [];
@@ -89,7 +105,7 @@ function computeMonthlyIst(posts, profileViews) {
     ? monthViews[monthViews.length - 1].views
     : views.length > 0 ? views[views.length - 1].views : null;
 
-  return { engagements: engagements || null, impressionen_post, profilabrufe };
+  return { engagements: engagements || null, impressionen, profilabrufe };
 }
 
 // ── Dashboard sheet (A1:Q60) ──────────────────────────────────────────────────
@@ -134,11 +150,11 @@ function parseDashboard(rows, monthlyIst = {}) {
     since: 'seit Februar 2025',
     kpis: [
       makeKpi('Follower',              cell(rows, 6, 1),             sollAll('marten', 5)),
-      makeKpi('Impressionen', monthlyIst.impressionen_post, sollAll('marten', 7)),
-      makeKpi('Engagements / Monat',   monthlyIst.engagements,       sollAll('marten', 9)),
-      makeKpi('Profilabrufe / Monat',  monthlyIst.profilabrufe,      sollAll('marten', 11)),
-      makeKpi('ICP Likes & Comments',  cell(rows, 14, 1),            sollAll('marten', 13)),
-      makeKpi('Qualifizierte Leads',   cell(rows, 16, 1),            sollAll('marten', 15)),
+      makeKpi('Impressionen',          (monthlyIst.impressionen || {}).marten, sollAll('marten', 7)),
+      makeKpi('Engagements / Monat',   monthlyIst.engagements,                sollAll('marten', 9)),
+      makeKpi('Profilabrufe / Monat',  monthlyIst.profilabrufe,               sollAll('marten', 11)),
+      makeKpi('ICP Likes & Comments',  cell(rows, 14, 1),                     sollAll('marten', 13)),
+      makeKpi('Qualifizierte Leads',   cell(rows, 16, 1),                     sollAll('marten', 15)),
     ],
   };
 
@@ -148,12 +164,12 @@ function parseDashboard(rows, monthlyIst = {}) {
     subtitle: 'Head of Funding Strategy',
     since: 'seit 10. März 2026',
     kpis: [
-      makeKpi('Follower',              cell(rows, 6, 7),  sollAll('robert', 5)),
-      makeKpi('Impressionen', null,              sollAll('robert', 7)),
-      makeKpi('Engagements / Monat',   null,              sollAll('robert', 9)),
-      makeKpi('Profilabrufe / Monat',  null,              sollAll('robert', 11)),
-      makeKpi('ICP Likes & Comments',  cell(rows, 14, 7), sollAll('robert', 13)),
-      makeKpi('Qualifizierte Leads',   cell(rows, 16, 7), sollAll('robert', 15)),
+      makeKpi('Follower',              cell(rows, 6, 7),                       sollAll('robert', 5)),
+      makeKpi('Impressionen',          (monthlyIst.impressionen || {}).robert, sollAll('robert', 7)),
+      makeKpi('Engagements / Monat',   null,                                   sollAll('robert', 9)),
+      makeKpi('Profilabrufe / Monat',  null,                                   sollAll('robert', 11)),
+      makeKpi('ICP Likes & Comments',  cell(rows, 14, 7),                      sollAll('robert', 13)),
+      makeKpi('Qualifizierte Leads',   cell(rows, 16, 7),                      sollAll('robert', 15)),
     ],
   };
 
@@ -163,8 +179,8 @@ function parseDashboard(rows, monthlyIst = {}) {
     subtitle: 'Unternehmensaccount',
     since: 'seit 10. März 2026',
     kpis: [
-      makeKpi('Follower (Page)',         cell(rows, 6, 13),  sollAll('refund', 5)),
-      makeKpi('Impressionen / Monat',    null,               sollAll('refund', 7)),
+      makeKpi('Follower (Page)',         cell(rows, 6, 13),                       sollAll('refund', 5)),
+      makeKpi('Impressionen / Monat',    (monthlyIst.impressionen || {}).refund,  sollAll('refund', 7)),
       makeKpi('Case Studies publiziert', null,               sollAll('refund', 9)),
       makeKpi('Inbound-Anfragen',        null,               sollAll('refund', 11)),
     ],
