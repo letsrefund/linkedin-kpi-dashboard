@@ -6,7 +6,11 @@ function getSheetsClient() {
   if (_sheets) return _sheets;
   const auth = new google.auth.JWT({
     email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
-    key: (process.env.GOOGLE_PRIVATE_KEY || '').replace(/^["']|["']$/g, '').replace(/\\n/g, '\n'),
+    key: (() => {
+      let k = (process.env.GOOGLE_PRIVATE_KEY || '').replace(/^["']|["']$/g, '');
+      if (!k.startsWith('-----')) k = Buffer.from(k, 'base64').toString('utf8');
+      return k.replace(/\\n/g, '\n');
+    })(),
     scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
   });
   _sheets = google.sheets({ version: 'v4', auth });
