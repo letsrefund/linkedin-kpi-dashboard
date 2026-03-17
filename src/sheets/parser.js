@@ -243,7 +243,7 @@ function parseProfileViews(rows) {
 function parseEngagements(rows) {
   return rows.slice(1)
     .map(row => ({
-      date:     row[0] || '',
+      date:     (() => { const d = parseDate(row[0]); return d ? d.toISOString().substring(0,10) : ''; })(),
       likes:    Number(row[1]) || 0,
       comments: Number(row[2]) || 0,
       notes:    row[3] || '',
