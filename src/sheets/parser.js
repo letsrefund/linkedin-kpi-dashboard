@@ -1,0 +1,273 @@
+// Map column index to quarter: Q1=0, Q2=1, Q3=2, Q4=3
+function detectCurrentQuarter() {
+  const m = new Date().getMonth(); // 0-indexed
+  if (m < 3) return 0;
+  if (m < 6) return 1;
+  if (m < 9) return 2;
+  return 3;
+}
+
+// Safely get a cell value from raw 2D rows array
+function cell(rows, r, c) {
+  if (!rows[r]) return null;
+  const v = rows[r][c];
+  return v === undefined || v === '' ? null : v;
+}
+
+// Parse a number from a cell that might be a range like "2–3" or "~10.000" or "300–800"
+function parseNum(v) {
+  if (v === null || v === undefined) return null;
+  if (typeof v === 'number') return v;
+  const s = String(v).replace(/\./g, '').replace(/,/g, '.').replace(/[~≈]/g, '');
+  // Range like "2–3" or "300–800" → take lower bound
+  const rangeParts = s.split(/[–-]/);
+  if (rangeParts.length >= 2) return parseFloat(rangeParts[0].trim()) || null;
+  const n = parseFloat(s.trim());
+  return isNaN(n) ? null : n;
+}
+
+// Format SOLL value for display (keep range strings as-is, format large numbers)
+function formatSoll(v) {
+  if (v === null || v === undefined) return '—';
+  return String(v);
+}
+
+function makePct(ist, soll) {
+  const i = parseNum(ist);
+  const s = parseNum(soll);
+  if (i === null || !s) return null;
+  return Math.round((i / s) * 100);
+}
+
+// Returns all 4 quarter SOLL values so the frontend can toggle between quarters
+function makeKpi(label, ist, sollAll, unit = '') {
+  return {
+    label,
+    ist,
+    soll_all:  sollAll.map(formatSoll),  // display strings ["6000","8000","10000","12000"]
+    soll_raw:  sollAll.map(parseNum),    // numbers for progress calculation
+    unit,
+  };
+}
+
+// Parse a date string in either ISO (2026-03-05) or German (05.03.2026) format
+function parseDate(v) {
+  if (!v) return null;
+  const s = String(v).trim();
+  // ISO or JS date string
+  if (s.match(/^\d{4}-\d{2}-\d{2}/)) return new Date(s.substring(0, 10));
+  // German DD.MM.YYYY
+  const m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  if (m) return new Date(`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`);
+  return null;
+}
+
+// Compute monthly IST values from posts + profile views for current month
+function computeMonthlyIst(posts, profileViews) {
+  const now = new Date();
+  const cm = now.getMonth();
+  const cy = now.getFullYear();
+
+  const inCurrentMonth = (dateVal) => {
+    const d = parseDate(dateVal);
+    return d && d.getMonth() === cm && d.getFullYear() === cy;
+  };
+
+  // Engagements / Monat = likes + comments for all posts this month
+  const monthPosts = posts.filter(p => inCurrentMonth(p.date));
+  const engagements = monthPosts.reduce((s, p) => s + (p.likes || 0) + (p.comments || 0), 0);
+
+  // Ø Impressionen / Post = average impressions for posts this month
+  const impressionen_post = monthPosts.length > 0
+    ? Math.round(monthPosts.reduce((s, p) => s + (p.impressions || 0), 0) / monthPosts.length)
+    : null;
+
+  // Profilabrufe / Monat = latest profile view entry in current month (or most recent overall)
+  const views = (profileViews && profileViews.marten) || [];
+  const monthViews = views.filter(v => inCurrentMonth(v.date));
+  const profilabrufe = monthViews.length > 0
+    ? monthViews[monthViews.length - 1].views
+    : views.length > 0 ? views[views.length - 1].views : null;
+
+  return { engagements: engagements || null, impressionen_post, profilabrufe };
+}
+
+// ── Dashboard sheet (A1:Q60) ──────────────────────────────────────────────────
+// Column layout:
+//   Marten: A=label, B=Q1, C=Q2, D=Q3, E=Q4 (idx 0-4)
+//   Robert: G=label, H=Q1, I=Q2, J=Q3, K=Q4 (idx 6-10)
+//   re:fund: M=label, N=Q1, O=Q2, P=Q3, Q=Q4 (idx 12-16)
+//
+// Row layout (0-indexed) — current live sheet:
+//   2  - Follower SOLL          | Follower (Robert)      | Follower (Page)
+//   3  - Follower IST           | Engagements/Monat      | Impressionen/Monat
+//   4  - Follower tracking %    | Ø Impressionen/Post    | Case Studies
+//   6  - Ø Impressionen/Post    | Zahlen-Posts           | Inbound-Anfragen
+//   8  - Engagements/Monat Ziel | Qualifizierte Leads    |
+//  10  - Profilabrufe/Monat     |
+//  12  - ICP Like/Comments      |
+//  13  - ICP IST                |
+//  15  - Qualifizierte Leads SOLL
+//  16  - Qualifizierte Leads IST
+
+function parseDashboard(rows, monthlyIst = {}) {
+  const qCols = {
+    marten: [1, 2, 3, 4],    // B C D E
+    robert: [7, 8, 9, 10],   // H I J K
+    refund: [13, 14, 15, 16] // N O P Q
+  };
+
+  // Return all 4 quarter values as array for frontend quarter toggle
+  const sollAll = (section, row) => qCols[section].map(c => cell(rows, row, c));
+
+  // ── Marten ────────────────────────────────────────────────────────────────
+  const martenFollowerIst = cell(rows, 3, 1);
+  const martenIcpIst      = cell(rows, 13, 1);
+  const martenLeadsIst    = cell(rows, 16, 1);
+
+  const marten = {
+    name: 'Marten',
+    subtitle: 'CEO & Gründer',
+    since: 'seit Februar 2025',
+    kpis: [
+      makeKpi('Follower',              martenFollowerIst,            sollAll('marten', 2)),
+      makeKpi('Ø Impressionen / Post', monthlyIst.impressionen_post, sollAll('marten', 6)),
+      makeKpi('Engagements / Monat',   monthlyIst.engagements,       sollAll('marten', 8)),
+      makeKpi('Profilabrufe / Monat',  monthlyIst.profilabrufe,      sollAll('marten', 10)),
+      makeKpi('ICP Likes & Comments',  martenIcpIst,                 sollAll('marten', 12)),
+      makeKpi('Qualifizierte Leads',   martenLeadsIst,               sollAll('marten', 15)),
+    ],
+  };
+
+  // ── Robert ────────────────────────────────────────────────────────────────
+  const robert = {
+    name: 'Robert',
+    subtitle: 'Head of Funding Strategy',
+    since: 'seit 10. März 2026',
+    kpis: [
+      makeKpi('Follower',              null, sollAll('robert', 2)),
+      makeKpi('Engagements / Monat',   null, sollAll('robert', 3)),
+      makeKpi('Ø Impressionen / Post', null, sollAll('robert', 4)),
+      makeKpi('Posts / Monat',         null, sollAll('robert', 6)),
+      makeKpi('Qualifizierte Leads',   null, sollAll('robert', 8)),
+    ],
+  };
+
+  // ── re:fund Page ─────────────────────────────────────────────────────────
+  const refundPage = {
+    name: 're:fund',
+    subtitle: 'Unternehmensaccount',
+    since: 'seit 10. März 2026',
+    kpis: [
+      makeKpi('Follower (Page)',         null, sollAll('refund', 2)),
+      makeKpi('Impressionen / Monat',    null, sollAll('refund', 3)),
+      makeKpi('Case Studies publiziert', null, sollAll('refund', 4)),
+      makeKpi('Inbound-Anfragen',        null, sollAll('refund', 6)),
+    ],
+  };
+
+  return {
+    accounts: [marten, robert, refundPage],
+    current_quarter: detectCurrentQuarter(), // 0-indexed, for frontend default
+    martenFollowerTracking: cell(rows, 4, 1),
+  };
+}
+
+// ── Post_Überblick ────────────────────────────────────────────────────────────
+function parsePosts(rows) {
+  if (!rows.length) return [];
+  const headers = (rows[0] || []).map(h => String(h).trim().toLowerCase());
+  const idx = (name) => {
+    const i = headers.findIndex(h => h.includes(name));
+    return i >= 0 ? i : null;
+  };
+
+  const dateIdx    = idx('date') ?? 0;
+  const nameIdx    = idx('name') ?? 1;
+  const topicIdx   = idx('thema') ?? 2;
+  const accountIdx = idx('account') ?? 3;
+  const impIdx     = idx('impression') ?? 4;
+  const reachedIdx = idx('members') ?? 5;
+  const likesIdx   = idx('like') ?? 6;
+  const commIdx    = idx('comment') ?? 7;
+  const repostIdx  = idx('repost') ?? 8;
+  const leadsIdx   = idx('lead') ?? 9;
+  const linkIdx    = idx('link') ?? 11;
+
+  return rows.slice(1)
+    .map(row => ({
+      date:        row[dateIdx] || '',
+      title:       row[nameIdx] || '',
+      topic:       row[topicIdx] || '',
+      account:     row[accountIdx] || '',
+      impressions: Number(row[impIdx]) || 0,
+      reached:     Number(row[reachedIdx]) || 0,
+      likes:       Number(row[likesIdx]) || 0,
+      comments:    Number(row[commIdx]) || 0,
+      reposts:     Number(row[repostIdx]) || 0,
+      leads:       Number(row[leadsIdx]) || 0,
+      link:        row[linkIdx] || '',
+    }))
+    .filter(p => p.date && (p.impressions || p.likes || p.title))
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+}
+
+// ── Profile Views ─────────────────────────────────────────────────────────────
+// Row 0: headers, cols: [Marten views, Date] repeated, [Follower, Date]
+// Actual data in rows 1-7: [views, date, ,, ,, ,, Robert views, date, , followers, date]
+function parseProfileViews(rows) {
+  const result = { marten: [], robert: [], followers: [] };
+
+  for (let i = 1; i < rows.length; i++) {
+    const row = rows[i];
+    if (!row) continue;
+
+    // Marten views (col 0 = views, col 1 = date)
+    if (row[0] && row[1]) {
+      result.marten.push({ date: String(row[1]), views: Number(row[0]) || 0 });
+    }
+    // Robert views (col 8 = views, col 9 = date)
+    if (row[8] && row[9]) {
+      result.robert.push({ date: String(row[9]), views: Number(row[8]) || 0 });
+    }
+    // Follower count (col 11 = count, col 12 = date)
+    if (row[11] && row[12]) {
+      result.followers.push({ date: String(row[12]), count: Number(row[11]) || 0 });
+    }
+  }
+
+  return result;
+}
+
+// ── Engagements-Tracker ───────────────────────────────────────────────────────
+function parseEngagements(rows) {
+  return rows.slice(1)
+    .map(row => ({
+      date:     row[0] || '',
+      likes:    Number(row[1]) || 0,
+      comments: Number(row[2]) || 0,
+      notes:    row[3] || '',
+    }))
+    .filter(r => r.date);
+}
+
+// ── Pipeline ──────────────────────────────────────────────────────────────────
+function parsePipeline(rows) {
+  const find = (label) => {
+    const row = rows.find(r => r && String(r[1] || '').includes(label));
+    return row ? Number(row[2]) || 0 : 0;
+  };
+  return {
+    neu_entdeckt:  find('Neu entdeckt'),
+    in_kontakt:    find('In Kontakt'),
+    qualifiziert:  find('Qualifiziert'),
+    abgeschlossen: find('Abgeschlossen'),
+    icp_score_4:   find('ICP'),
+    connect:       find('Connect gesendet'),
+    antwort:       find('Antwort'),
+    breakcold:     find('Breakcold'),
+    gesamt:        find('Gesamt'),
+  };
+}
+
+module.exports = { parseDashboard, parsePosts, parseProfileViews, parseEngagements, parsePipeline, computeMonthlyIst };

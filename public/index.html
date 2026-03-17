@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>re:fund LinkedIn KPI Dashboard</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────────────────────────────────── -->
+<header class="header">
+  <div class="header-logo">
+    <div class="logo-icon">re</div>
+    <h1><span>re:fund</span> LinkedIn KPIs</h1>
+  </div>
+  <div class="header-right">
+    <span class="last-updated" id="last-updated">Lädt…</span>
+    <button class="btn-refresh" id="btn-refresh">
+      <svg class="refresh-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+        <path d="M21 3v5h-5"/>
+      </svg>
+      Aktualisieren
+    </button>
+  </div>
+</header>
+
+<!-- ── Nav ────────────────────────────────────────────────────────────────── -->
+<nav class="nav">
+  <button class="nav-tab active" data-section="overview">📊 Übersicht</button>
+  <button class="nav-tab" data-section="posts">📝 Posts</button>
+  <button class="nav-tab" data-section="profile-views">👁 Profilabrufe</button>
+  <button class="nav-tab" data-section="engagements">❤️ Engagements</button>
+  <button class="nav-tab" data-section="pipeline">🎯 Pipeline</button>
+</nav>
+
+<!-- ── Main ───────────────────────────────────────────────────────────────── -->
+<main class="main">
+
+  <!-- OVERVIEW ─────────────────────────────────────────────────────────────── -->
+  <section class="section active" id="section-overview">
+    <div class="section-header">
+      <h2 class="section-title">KPI Übersicht</h2>
+      <div class="quarter-toggle" id="quarter-toggle"></div>
+    </div>
+
+    <div class="account-tabs" id="account-tabs"></div>
+    <p class="account-meta" id="account-meta"></p>
+    <div class="kpi-grid" id="kpi-grid">
+      <!-- KPI cards rendered by app.js -->
+    </div>
+  </section>
+
+  <!-- POSTS ────────────────────────────────────────────────────────────────── -->
+  <section class="section" id="section-posts">
+    <div class="section-header">
+      <h2 class="section-title">Post Performance</h2>
+    </div>
+
+    <div class="card" style="margin-bottom:1.5rem">
+      <div class="card-title">Impressionen pro Post</div>
+      <div class="chart-wrap">
+        <canvas id="posts-chart"></canvas>
+      </div>
+    </div>
+
+    <div class="table-controls">
+      <select id="filter-account" class="filter-select">
+        <option value="all">Alle Accounts</option>
+        <option value="marten">Marten</option>
+        <option value="re:fund">re:fund</option>
+      </select>
+      <select id="sort-posts" class="sort-select">
+        <option value="date">Sortierung: Datum</option>
+        <option value="impressions">Sortierung: Impressionen</option>
+        <option value="likes">Sortierung: Likes</option>
+        <option value="leads">Sortierung: Leads</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Datum</th>
+            <th>Titel</th>
+            <th>Thema</th>
+            <th>Account</th>
+            <th class="num">Impressionen</th>
+            <th class="num">Erreicht</th>
+            <th class="num">Likes</th>
+            <th class="num">Kommentare</th>
+            <th class="num">Reposts</th>
+          </tr>
+        </thead>
+        <tbody id="posts-tbody">
+          <tr><td colspan="9" class="empty">Lädt…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PROFILE VIEWS ─────────────────────────────────────────────────────────── -->
+  <section class="section" id="section-profile-views">
+    <div class="section-header">
+      <h2 class="section-title">Profilabrufe & Follower</h2>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📌 Marten – Profilabrufe (letzte 90 Tage)</div>
+      <div class="chart-wrap">
+        <canvas id="marten-views-chart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Robert – Profilabrufe</div>
+      <div class="chart-wrap">
+        <canvas id="robert-views-chart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📈 Follower Entwicklung (Marten)</div>
+      <div class="chart-wrap">
+        <canvas id="follower-chart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENGAGEMENTS ──────────────────────────────────────────────────────────── -->
+  <section class="section" id="section-engagements">
+    <div class="section-header">
+      <h2 class="section-title">Engagements</h2>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Wöchentliche Engagements (Likes + Kommentare)</div>
+      <div class="chart-wrap">
+        <canvas id="eng-chart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Engagements nach Woche (bis Ende Juni)</div>
+      <div class="table-wrap">
+        <table id="eng-table">
+          <thead>
+            <tr>
+              <th>Woche</th>
+              <th class="num">Likes</th>
+              <th class="num">Kommentare</th>
+              <th class="num">Gesamt</th>
+            </tr>
+          </thead>
+          <tbody id="eng-tbody">
+            <tr><td colspan="4" class="empty">Lädt…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIPELINE ─────────────────────────────────────────────────────────────── -->
+  <section class="section" id="section-pipeline">
+    <div class="section-header">
+      <h2 class="section-title">Lead Pipeline</h2>
+    </div>
+
+    <div class="pipeline-grid">
+      <div class="card" style="margin:0">
+        <div class="stat-number" id="stat-gesamt">—</div>
+        <div class="stat-label">Gesamt Leads</div>
+      </div>
+      <div class="card" style="margin:0">
+        <div class="stat-number" id="stat-icp">—</div>
+        <div class="stat-label">ICP-Score ≥ 4</div>
+      </div>
+    </div>
+    <div class="pipeline-grid" style="margin-top:1rem">
+      <div class="card" style="margin:0">
+        <div class="stat-number" id="stat-antwort">—</div>
+        <div class="stat-label">Antworten erhalten</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem">
+      <div class="card-title">Funnel</div>
+      <div id="funnel-bars"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Pipeline Übersicht</div>
+      <div class="chart-wrap">
+        <canvas id="pipeline-chart"></canvas>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="/js/api.js"></script>
+<script src="/js/charts.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
