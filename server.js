@@ -30,7 +30,16 @@ app.use('/api/profile-views', require('./src/routes/profile-views'));
 app.use('/api/engagements',   require('./src/routes/engagements'));
 app.use('/api/pipeline',      require('./src/routes/pipeline'));
 
-app.get('/api/health', (req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
+app.get('/api/health', async (req, res) => {
+  let sheets = 'not tested';
+  try {
+    await require('./src/sheets/client').getSheetRange('Dashboard', 'A1:A1');
+    sheets = 'ok';
+  } catch (e) {
+    sheets = e.message;
+  }
+  res.json({ status: 'ok', timestamp: new Date().toISOString(), sheets });
+});
 
 app.post('/api/cache/clear', (req, res) => {
   const key = process.env.ADMIN_KEY;
