@@ -99,16 +99,26 @@ function computeMonthlyIst(posts, profileViews) {
 //   re:fund: M=label, N=Q1, O=Q2, P=Q3, Q=Q4 (idx 12-16)
 //
 // Row layout (0-indexed) — current live sheet:
-//   2  - Follower SOLL          | Follower (Robert)      | Follower (Page)
-//   3  - Follower IST           | Engagements/Monat      | Impressionen/Monat
-//   4  - Follower tracking %    | Ø Impressionen/Post    | Case Studies
-//   6  - Ø Impressionen/Post    | Zahlen-Posts           | Inbound-Anfragen
-//   8  - Engagements/Monat Ziel | Qualifizierte Leads    |
-//  10  - Profilabrufe/Monat     |
-//  12  - ICP Like/Comments      |
-//  13  - ICP IST                |
-//  15  - Qualifizierte Leads SOLL
-//  16  - Qualifizierte Leads IST
+//   0  - URL
+//   1  - empty
+//   2  - empty
+//   3  - Section headers
+//   4  - KPI / Quarter headers
+//   5  - Follower SOLL          | Follower (Robert)      | Follower (Page)
+//   6  - Follower IST           | Engagements/Monat      | Impressionen/Monat
+//   7  - Follower tracking %    | Ø Impressionen/Post    | Case Studies
+//   8  - empty
+//   9  - Ø Impressionen/Post    | Zahlen-Posts           | Inbound-Anfragen
+//  10  - empty
+//  11  - Engagements/Monat Ziel | Qualifizierte Leads    |
+//  12  - empty
+//  13  - Profilabrufe/Monat     |
+//  14  - empty
+//  15  - ICP Like/Comments      |
+//  16  - ICP IST (col 1)        |
+//  17  - empty
+//  18  - Qualifizierte Leads SOLL
+//  19  - Qualifizierte Leads IST
 
 function parseDashboard(rows, monthlyIst = {}) {
   const qCols = {
@@ -121,21 +131,21 @@ function parseDashboard(rows, monthlyIst = {}) {
   const sollAll = (section, row) => qCols[section].map(c => cell(rows, row, c));
 
   // ── Marten ────────────────────────────────────────────────────────────────
-  const martenFollowerIst = cell(rows, 3, 1);
-  const martenIcpIst      = cell(rows, 13, 1);
-  const martenLeadsIst    = cell(rows, 16, 1);
+  const martenFollowerIst = cell(rows, 6, 1);
+  const martenIcpIst      = cell(rows, 16, 1);
+  const martenLeadsIst    = cell(rows, 19, 1);
 
   const marten = {
     name: 'Marten',
     subtitle: 'CEO & Gründer',
     since: 'seit Februar 2025',
     kpis: [
-      makeKpi('Follower',              martenFollowerIst,            sollAll('marten', 2)),
-      makeKpi('Ø Impressionen / Post', monthlyIst.impressionen_post, sollAll('marten', 6)),
-      makeKpi('Engagements / Monat',   monthlyIst.engagements,       sollAll('marten', 8)),
-      makeKpi('Profilabrufe / Monat',  monthlyIst.profilabrufe,      sollAll('marten', 10)),
-      makeKpi('ICP Likes & Comments',  martenIcpIst,                 sollAll('marten', 12)),
-      makeKpi('Qualifizierte Leads',   martenLeadsIst,               sollAll('marten', 15)),
+      makeKpi('Follower',              martenFollowerIst,            sollAll('marten', 5)),
+      makeKpi('Ø Impressionen / Post', monthlyIst.impressionen_post, sollAll('marten', 9)),
+      makeKpi('Engagements / Monat',   monthlyIst.engagements,       sollAll('marten', 11)),
+      makeKpi('Profilabrufe / Monat',  monthlyIst.profilabrufe,      sollAll('marten', 13)),
+      makeKpi('ICP Likes & Comments',  martenIcpIst,                 sollAll('marten', 15)),
+      makeKpi('Qualifizierte Leads',   martenLeadsIst,               sollAll('marten', 18)),
     ],
   };
 
@@ -145,11 +155,11 @@ function parseDashboard(rows, monthlyIst = {}) {
     subtitle: 'Head of Funding Strategy',
     since: 'seit 10. März 2026',
     kpis: [
-      makeKpi('Follower',              null, sollAll('robert', 2)),
-      makeKpi('Engagements / Monat',   null, sollAll('robert', 3)),
-      makeKpi('Ø Impressionen / Post', null, sollAll('robert', 4)),
-      makeKpi('Posts / Monat',         null, sollAll('robert', 6)),
-      makeKpi('Qualifizierte Leads',   null, sollAll('robert', 8)),
+      makeKpi('Follower',              null, sollAll('robert', 5)),
+      makeKpi('Engagements / Monat',   null, sollAll('robert', 6)),
+      makeKpi('Ø Impressionen / Post', null, sollAll('robert', 7)),
+      makeKpi('Posts / Monat',         null, sollAll('robert', 9)),
+      makeKpi('Qualifizierte Leads',   null, sollAll('robert', 11)),
     ],
   };
 
@@ -159,17 +169,17 @@ function parseDashboard(rows, monthlyIst = {}) {
     subtitle: 'Unternehmensaccount',
     since: 'seit 10. März 2026',
     kpis: [
-      makeKpi('Follower (Page)',         null, sollAll('refund', 2)),
-      makeKpi('Impressionen / Monat',    null, sollAll('refund', 3)),
-      makeKpi('Case Studies publiziert', null, sollAll('refund', 4)),
-      makeKpi('Inbound-Anfragen',        null, sollAll('refund', 6)),
+      makeKpi('Follower (Page)',         null, sollAll('refund', 5)),
+      makeKpi('Impressionen / Monat',    null, sollAll('refund', 6)),
+      makeKpi('Case Studies publiziert', null, sollAll('refund', 7)),
+      makeKpi('Inbound-Anfragen',        null, sollAll('refund', 9)),
     ],
   };
 
   return {
     accounts: [marten, robert, refundPage],
     current_quarter: detectCurrentQuarter(), // 0-indexed, for frontend default
-    martenFollowerTracking: cell(rows, 4, 1),
+    martenFollowerTracking: cell(rows, 7, 1),
   };
 }
 
