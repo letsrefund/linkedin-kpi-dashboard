@@ -5,7 +5,7 @@ const { parseDashboard, parsePosts, parseProfileViews, computeMonthlyIst } = req
 
 router.get('/', async (req, res) => {
   try {
-    const cached = cache.get('dashboard');
+    const cached = req.query.nocache !== '1' && cache.get('dashboard');
     if (cached) return res.json({ ...cached, _cached: true });
 
     // Fetch all 3 sheets needed to compute monthly IST values

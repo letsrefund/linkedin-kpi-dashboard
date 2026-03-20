@@ -1,14 +1,14 @@
-async function fetchApi(endpoint) {
-  const res = await fetch(endpoint, { cache: 'no-store' });
+async function fetchApi(endpoint, nocache = false) {
+  const url = nocache ? `${endpoint}?nocache=1` : endpoint;
+  const res = await fetch(url, { cache: 'no-store' });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
   return res.json();
 }
 
 window.api = {
-  getDashboard:    () => fetchApi('/api/dashboard'),
-  getPosts:        () => fetchApi('/api/posts'),
-  getProfileViews: () => fetchApi('/api/profile-views'),
-  getEngagements:  () => fetchApi('/api/engagements'),
-  getPipeline:     () => fetchApi('/api/pipeline'),
-  clearCache:      () => fetch('/api/cache/clear', { method: 'POST', headers: { 'x-api-key': 'berlinofficecrew' } }),
+  getDashboard:    (nc) => fetchApi('/api/dashboard', nc),
+  getPosts:        (nc) => fetchApi('/api/posts', nc),
+  getProfileViews: (nc) => fetchApi('/api/profile-views', nc),
+  getEngagements:  (nc) => fetchApi('/api/engagements', nc),
+  getPipeline:     (nc) => fetchApi('/api/pipeline', nc),
 };

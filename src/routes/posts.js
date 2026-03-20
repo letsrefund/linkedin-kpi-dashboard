@@ -5,7 +5,7 @@ const { parsePosts } = require('../sheets/parser');
 
 router.get('/', async (req, res) => {
   try {
-    const cached = cache.get('posts');
+    const cached = req.query.nocache !== '1' && cache.get('posts');
     if (cached) return res.json(cached);
     const rows = await getSheetRange('Post_Überblick', 'A1:L60');
     const data = parsePosts(rows);

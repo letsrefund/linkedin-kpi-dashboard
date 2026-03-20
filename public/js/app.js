@@ -63,16 +63,15 @@ function switchSection(name) {
 }
 
 /* ── Load all data ───────────────────────────────────────────────────────── */
-async function loadAll(clearCache = false) {
+async function loadAll(nocache = false) {
   setRefreshLoading(true);
   try {
-    if (clearCache) await api.clearCache().catch(() => {});
     const [dashboard, posts, profileViews, engagements, pipeline] = await Promise.all([
-      api.getDashboard().catch(() => null),
-      api.getPosts().catch(() => null),
-      api.getProfileViews().catch(() => null),
-      api.getEngagements().catch(() => null),
-      api.getPipeline().catch(() => null),
+      api.getDashboard(nocache).catch(() => null),
+      api.getPosts(nocache).catch(() => null),
+      api.getProfileViews(nocache).catch(() => null),
+      api.getEngagements(nocache).catch(() => null),
+      api.getPipeline(nocache).catch(() => null),
     ]);
     state.dashboard    = dashboard;
     state.posts        = posts;

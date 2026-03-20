@@ -5,7 +5,7 @@ const { parseEngagements } = require('../sheets/parser');
 
 router.get('/', async (req, res) => {
   try {
-    const cached = cache.get('engagements');
+    const cached = req.query.nocache !== '1' && cache.get('engagements');
     if (cached) return res.json(cached);
     const rows = await getSheetRange('Enagements-Tracker', 'A1:D120');
     const data = parseEngagements(rows);

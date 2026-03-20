@@ -5,7 +5,7 @@ const { parseProfileViews } = require('../sheets/parser');
 
 router.get('/', async (req, res) => {
   try {
-    const cached = cache.get('profile-views');
+    const cached = req.query.nocache !== '1' && cache.get('profile-views');
     if (cached) return res.json(cached);
     const rows = await getSheetRange('Profile Views', 'A1:R20');
     const data = parseProfileViews(rows);
