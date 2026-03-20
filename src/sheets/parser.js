@@ -283,19 +283,17 @@ function parseEngagements(rows) {
 // ── Pipeline ──────────────────────────────────────────────────────────────────
 function parsePipeline(rows) {
   const find = (label) => {
-    const row = rows.find(r => r && String(r[1] || '').includes(label));
-    return row ? Number(row[2]) || 0 : 0;
+    const row = rows.find(r => r && String(r[0] || '').includes(label));
+    return row ? Number(row[1]) || 0 : 0;
   };
   return {
-    neu_entdeckt:  find('Neu entdeckt'),
-    in_kontakt:    find('In Kontakt'),
-    qualifiziert:  find('Qualifiziert'),
-    abgeschlossen: find('Abgeschlossen'),
-    icp_score_4:   find('ICP'),
-    connect:       find('Connect gesendet'),
-    antwort:       find('Antwort'),
-    breakcold:     find('Breakcold'),
-    gesamt:        find('Gesamt'),
+    a_top_icp:          find('A —'),
+    b_mittel:           find('B —'),
+    c_kein_fit:         find('C —'),
+    gesamt:             find('Gesamt'),
+    partner:            find('Partner'),
+    potenzieller_kunde: find('Potenzieller Kunde'),
+    beides:             find('Beides'),
   };
 }
 

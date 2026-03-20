@@ -7,7 +7,7 @@ router.get('/', async (req, res) => {
   try {
     const cached = cache.get('pipeline');
     if (cached) return res.json(cached);
-    const rows = await getSheetRange('📊 Pipeline', 'A1:D15');
+    const rows = await getSheetRange('📊 Pipeline', 'A1:F15');
     const data = parsePipeline(rows);
     cache.set('pipeline', data);
     res.json(data);

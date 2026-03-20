@@ -430,17 +430,17 @@ function renderPipelineChart() {
   const p = state.pipeline;
 
   // Stat numbers
-  document.getElementById('stat-gesamt').textContent  = p.gesamt  || '—';
-  document.getElementById('stat-icp').textContent     = p.icp_score_4 || '—';
-  document.getElementById('stat-antwort').textContent = p.antwort || '—';
+  document.getElementById('stat-gesamt').textContent  = p.gesamt       || '—';
+  document.getElementById('stat-icp').textContent     = p.a_top_icp    || '—';
+  document.getElementById('stat-partner').textContent = p.partner       || '—';
+  document.getElementById('stat-kunde').textContent   = p.potenzieller_kunde || '—';
 
-  // Funnel bars
+  // ICP funnel bars
   const max = p.gesamt || 1;
   const stages = [
-    { id: 'stage-entdeckt',    val: p.neu_entdeckt,  label: '🔵 Neu entdeckt' },
-    { id: 'stage-kontakt',     val: p.in_kontakt,    label: '💬 In Kontakt' },
-    { id: 'stage-quali',       val: p.qualifiziert,  label: '✅ Qualifiziert' },
-    { id: 'stage-abgeschl',    val: p.abgeschlossen, label: '🏁 Abgeschlossen' },
+    { val: p.a_top_icp,  label: 'A — Top ICP' },
+    { val: p.b_mittel,   label: 'B — Mittel (follow-up)' },
+    { val: p.c_kein_fit, label: 'C — Kein Fit' },
   ];
 
   const funnelEl = document.getElementById('funnel-bars');
@@ -457,13 +457,13 @@ function renderPipelineChart() {
     }).join('');
   }
 
-  // Pipeline bar chart
+  // Type breakdown chart
   destroyChart('pipeline-chart');
   const ctx = document.getElementById('pipeline-chart')?.getContext('2d');
   if (ctx) {
-    const labels = ['Neu entdeckt', 'In Kontakt', 'Qualifiziert', 'Abgeschlossen'];
-    const values = [p.neu_entdeckt, p.in_kontakt, p.qualifiziert, p.abgeschlossen];
-    const colors = ['#3b82f6', '#0a66c2', '#10b981', '#f59e0b'];
+    const labels = ['Partner', 'Potenzieller Kunde', 'Beides'];
+    const values = [p.partner, p.potenzieller_kunde, p.beides];
+    const colors = ['#3b82f6', '#0a66c2', '#10b981'];
     chartInstances['pipeline-chart'] = charts.createHorizontalBar(ctx, labels, values, colors);
   }
 }
