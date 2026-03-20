@@ -154,8 +154,8 @@ function parseDashboard(rows, monthlyIst = {}) {
     kpis: [
       makeKpi('Follower',              cell(rows,  6, 1),  sollAll('marten', 5)),
       makeKpi('Impressionen',          cell(rows,  8, 1),  sollAll('marten', 7)),
-      makeKpi('Engagements / Monat',   cell(rows, 10, 1),  sollAll('marten', 9)),
-      makeKpi('Profilabrufe / Monat',  cell(rows, 12, 1),  sollAll('marten', 11)),
+      makeKpi('Engagements',           cell(rows, 10, 1),  sollAll('marten', 9)),
+      makeKpi('Profilabrufe',          cell(rows, 12, 1),  sollAll('marten', 11)),
       makeKpi('ICP Likes & Comments',  cell(rows, 14, 1),  sollAll('marten', 13)),
       makeKpi('Qualifizierte Leads',   cell(rows, 16, 1),  sollAll('marten', 15)),
     ],
@@ -169,8 +169,8 @@ function parseDashboard(rows, monthlyIst = {}) {
     kpis: [
       makeKpi('Follower',              cell(rows,  6, 7),  sollAll('robert', 5)),
       makeKpi('Impressionen',          cell(rows,  8, 7),  sollAll('robert', 7)),
-      makeKpi('Engagements / Monat',   cell(rows, 10, 7),  sollAll('robert', 9)),
-      makeKpi('Profilabrufe / Monat',  cell(rows, 12, 7),  sollAll('robert', 11)),
+      makeKpi('Engagements',           cell(rows, 10, 7),  sollAll('robert', 9)),
+      makeKpi('Profilabrufe',          cell(rows, 12, 7),  sollAll('robert', 11)),
       makeKpi('ICP Likes & Comments',  cell(rows, 14, 7),  sollAll('robert', 13)),
       makeKpi('Qualifizierte Leads',   cell(rows, 16, 7),  sollAll('robert', 15)),
     ],
@@ -183,7 +183,7 @@ function parseDashboard(rows, monthlyIst = {}) {
     since: 'seit 10. März 2026',
     kpis: [
       makeKpi('Follower (Page)',         cell(rows,  6, 13), sollAll('refund', 5)),
-      makeKpi('Impressionen / Monat',    cell(rows,  8, 13), sollAll('refund', 7)),
+      makeKpi('Impressionen',            cell(rows,  8, 13), sollAll('refund', 7)),
       makeKpi('Case Studies publiziert', cell(rows, 10, 13), sollAll('refund', 9)),
       makeKpi('Inbound-Anfragen',        cell(rows, 12, 13), sollAll('refund', 11)),
     ],
