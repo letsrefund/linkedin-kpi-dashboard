@@ -86,7 +86,7 @@ function computeMonthlyIst(posts, profileViews) {
   };
 
   // Engagements / Monat = likes + comments for Marten posts this month
-  const martenMonthPosts = posts.filter(p => inCurrentMonth(p.date) && /marten/i.test(p.account));
+  const martenMonthPosts = posts.filter(p => inCurrentQuarter(p.date) && /marten/i.test(p.account));
   const engagements = martenMonthPosts.reduce((s, p) => s + (p.likes || 0) + (p.comments || 0), 0);
 
   // Impressionen per account = total impressions for all posts published in current quarter
