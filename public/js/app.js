@@ -4,7 +4,8 @@ const QUARTER_NAMES = ['Q1', 'Q2', 'Q3', 'Q4'];
 let state = {
   activeSection: 'overview',
   activeAccount: 0,
-  activeQuarter: 0, // 0-indexed, set to current quarter once data loads
+  activeQuarter: 0,       // 0-indexed, set to current quarter once data loads
+  pipelineQuarter: 0,     // independent quarter for pipeline tab
   dashboard: null,
   posts: null,
   profileViews: null,
@@ -424,53 +425,69 @@ function renderEngagementsChart() {
 }
 
 /* ── Pipeline ────────────────────────────────────────────────────────────── */
+function renderPipelineQuarterToggle() {
+  const el = document.getElementById('pipeline-quarter-toggle');
+  if (!el) return;
+  el.innerHTML = QUARTER_NAMES.map((q, i) =>
+    `<button class="quarter-btn ${i === state.pipelineQuarter ? 'active' : ''}" onclick="selectPipelineQuarter(${i})">${q}</button>`
+  ).join('');
+}
+
+function selectPipelineQuarter(i) {
+  state.pipelineQuarter = i;
+  renderPipelineQuarterToggle();
+  renderPipelineChart();
+}
+
 function renderPipelineChart() {
   if (!state.pipeline) return;
   const p = state.pipeline;
+  const q = state.pipelineQuarter;
 
-  // Stat numbers
-  document.getElementById('stat-gesamt').textContent         = p.gesamt              || '—';
-  document.getElementById('stat-icp').textContent            = p.a_top_icp           || '—';
-  document.getElementById('stat-partner').textContent        = p.partner             || '—';
-  document.getElementById('stat-kunde').textContent          = p.potenzieller_kunde  || '—';
-  document.getElementById('stat-erste-nachricht').textContent = p.erste_nachricht    ?? '—';
-  document.getElementById('stat-lemlist').textContent        = p.lemlist             ?? '—';
-  document.getElementById('stat-kein-icp').textContent       = p.kein_icp           ?? '—';
-  document.getElementById('stat-absage').textContent         = p.absage             ?? '—';
-  document.getElementById('stat-antwort-ja').textContent     = p.antwort_ja         ?? '—';
-  document.getElementById('stat-antwort-nein').textContent   = p.antwort_nein       ?? '—';
+  // Helper: get value for selected quarter
+  const v = (arr) => Array.isArray(arr) ? (arr[q] || 0) : (arr || 0);
 
-  // ICP funnel bars
-  const max = p.gesamt || 1;
-  const stages = [
-    { val: p.a_top_icp,  label: 'A — Top ICP' },
-    { val: p.b_mittel,   label: 'B — Mittel (follow-up)' },
-    { val: p.c_kein_fit, label: 'C — Kein Fit' },
-  ];
+  // Stat cards
+  document.getElementById('stat-gesamt').textContent = v(p.gesamt) || '—';
+  document.getElementById('stat-icp').textContent    = v(p.a_top_icp) || '—';
 
-  const funnelEl = document.getElementById('funnel-bars');
-  if (funnelEl) {
-    funnelEl.innerHTML = stages.map(s => {
-      const pct = max ? Math.round((s.val / max) * 100) : 0;
-      return `
-        <div class="funnel-stage">
-          <div class="funnel-label">${s.label}</div>
-          <div class="funnel-bar-wrap">
-            <div class="funnel-bar-fill" style="width:${Math.max(pct, 5)}%">${s.val}</div>
-          </div>
-        </div>`;
-    }).join('');
+  // Kategorie chart (A / B / C)
+  destroyChart('pipeline-kategorie-chart');
+  const ctxK = document.getElementById('pipeline-kategorie-chart')?.getContext('2d');
+  if (ctxK) {
+    chartInstances['pipeline-kategorie-chart'] = charts.createHorizontalBar(
+      ctxK,
+      ['A — Top ICP', 'B — Mittel (follow-up)', 'C — Kein Fit'],
+      [v(p.a_top_icp), v(p.b_mittel), v(p.c_kein_fit)],
+      ['#0a66c2', '#3b82f6', '#6b7280']
+    );
   }
 
-  // Type breakdown chart
-  destroyChart('pipeline-chart');
-  const ctx = document.getElementById('pipeline-chart')?.getContext('2d');
-  if (ctx) {
-    const labels = ['Partner', 'Potenzieller Kunde', 'Beides'];
-    const values = [p.partner, p.potenzieller_kunde, p.beides];
-    const colors = ['#3b82f6', '#0a66c2', '#10b981'];
-    chartInstances['pipeline-chart'] = charts.createHorizontalBar(ctx, labels, values, colors);
+  // Typ chart
+  destroyChart('pipeline-typ-chart');
+  const ctxT = document.getElementById('pipeline-typ-chart')?.getContext('2d');
+  if (ctxT) {
+    chartInstances['pipeline-typ-chart'] = charts.createHorizontalBar(
+      ctxT,
+      ['Partner', 'Potenzieller Kunde', 'Beides'],
+      [v(p.partner), v(p.potenzieller_kunde), v(p.beides)],
+      ['#8b5cf6', '#0a66c2', '#10b981']
+    );
   }
+
+  // Antwort Erhalten? chart
+  destroyChart('pipeline-antwort-chart');
+  const ctxA = document.getElementById('pipeline-antwort-chart')?.getContext('2d');
+  if (ctxA) {
+    chartInstances['pipeline-antwort-chart'] = charts.createHorizontalBar(
+      ctxA,
+      ['Erste Nachricht', 'Ja', 'Nein', 'Über Lemlist', 'Kein ICP', 'Absage'],
+      [v(p.erste_nachricht), v(p.antwort_ja), v(p.antwort_nein), v(p.lemlist), v(p.kein_icp), v(p.absage)],
+      ['#0a66c2', '#10b981', '#ef4444', '#3b82f6', '#f59e0b', '#6b7280']
+    );
+  }
+
+  renderPipelineQuarterToggle();
 }
 
 /* ── Init ────────────────────────────────────────────────────────────────── */

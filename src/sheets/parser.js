@@ -282,9 +282,11 @@ function parseEngagements(rows) {
 
 // ── Pipeline ──────────────────────────────────────────────────────────────────
 function parsePipeline(rows) {
+  // Returns [q1, q2, q3, q4] for each field (cols B–E = indices 1–4)
   const find = (label) => {
     const row = rows.find(r => r && String(r[0] || '').includes(label));
-    return row ? Number(row[1]) || 0 : 0;
+    if (!row) return [0, 0, 0, 0];
+    return [1, 2, 3, 4].map(i => Number(row[i]) || 0);
   };
   return {
     a_top_icp:          find('A —'),
