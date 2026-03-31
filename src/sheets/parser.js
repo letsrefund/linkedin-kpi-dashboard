@@ -294,6 +294,12 @@ function parsePipeline(rows) {
     partner:            find('Partner'),
     potenzieller_kunde: find('Potenzieller Kunde'),
     beides:             find('Beides'),
+    erste_nachricht:    find('Erste Nachricht'),
+    antwort_ja:         find('Ja'),
+    antwort_nein:       find('Nein'),
+    lemlist:            find('Lemlist'),
+    kein_icp:           find('Kein ICP'),
+    absage:             find('Absage'),
   };
 }
 

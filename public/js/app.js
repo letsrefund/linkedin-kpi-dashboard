@@ -429,10 +429,16 @@ function renderPipelineChart() {
   const p = state.pipeline;
 
   // Stat numbers
-  document.getElementById('stat-gesamt').textContent  = p.gesamt       || '—';
-  document.getElementById('stat-icp').textContent     = p.a_top_icp    || '—';
-  document.getElementById('stat-partner').textContent = p.partner       || '—';
-  document.getElementById('stat-kunde').textContent   = p.potenzieller_kunde || '—';
+  document.getElementById('stat-gesamt').textContent         = p.gesamt              || '—';
+  document.getElementById('stat-icp').textContent            = p.a_top_icp           || '—';
+  document.getElementById('stat-partner').textContent        = p.partner             || '—';
+  document.getElementById('stat-kunde').textContent          = p.potenzieller_kunde  || '—';
+  document.getElementById('stat-erste-nachricht').textContent = p.erste_nachricht    ?? '—';
+  document.getElementById('stat-lemlist').textContent        = p.lemlist             ?? '—';
+  document.getElementById('stat-kein-icp').textContent       = p.kein_icp           ?? '—';
+  document.getElementById('stat-absage').textContent         = p.absage             ?? '—';
+  document.getElementById('stat-antwort-ja').textContent     = p.antwort_ja         ?? '—';
+  document.getElementById('stat-antwort-nein').textContent   = p.antwort_nein       ?? '—';
 
   // ICP funnel bars
   const max = p.gesamt || 1;
