@@ -194,6 +194,8 @@ body {
 
 .quarter-btn:hover { color: var(--text); }
 .quarter-btn.active { background: var(--blue); color: #fff; }
+.kumuliert-btn { margin-left: 4px; border-left: 1px solid var(--border); padding-left: 10px; }
+.kumuliert-btn.active { background: #7c3aed; color: #fff; }
 
 /* ── Account Tabs ──────────────────────────────────────────────────────────── */
 .account-tabs {

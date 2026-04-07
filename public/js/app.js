@@ -117,7 +117,7 @@ function renderQuarterToggle() {
   if (!el) return;
   el.innerHTML = QUARTER_NAMES.map((q, i) =>
     `<button class="quarter-btn ${i === state.activeQuarter ? 'active' : ''}" onclick="selectQuarter(${i})">${q}</button>`
-  ).join('');
+  ).join('') + `<button class="quarter-btn kumuliert-btn ${state.activeQuarter === 4 ? 'active' : ''}" onclick="selectQuarter(4)">∑ Kumuliert</button>`;
 }
 
 function selectQuarter(i) {
@@ -154,11 +154,16 @@ function renderKpiGrid() {
     // Follower is a running total — always show IST.
     // All other KPIs are period-specific: only show IST for Q1 (data exists)
     // and hide for future quarters so Q1 numbers don't bleed into Q2+ views.
-    const isFollower = /follower/i.test(kpi.label);
-    const isCurrentQ = isFollower ? q <= state.dashboard.current_quarter : q === 0;
+    const isKumuliert = q === 4;
+    const isFollower  = /follower/i.test(kpi.label);
+    const isCurrentQ  = isKumuliert ? true : (isFollower ? q <= state.dashboard.current_quarter : q === 0);
     const hasData = isCurrentQ && kpi.ist !== null && kpi.ist !== undefined;
-    const sollDisplay = kpi.soll_all ? kpi.soll_all[q] : '—';
-    const sollNum     = kpi.soll_raw ? kpi.soll_raw[q] : null;
+    const sollNum = isKumuliert
+      ? (kpi.soll_raw ? kpi.soll_raw.reduce((a, b) => a + (Number(b) || 0), 0) : null)
+      : (kpi.soll_raw ? kpi.soll_raw[q] : null);
+    const sollDisplay = isKumuliert
+      ? (sollNum ? sollNum.toLocaleString('de-DE') : '—')
+      : (kpi.soll_all ? kpi.soll_all[q] : '—');
     const pct = (hasData && sollNum) ? Math.round((parseNum(kpi.ist) / sollNum) * 100) : null;
     const barWidth = pct !== null ? Math.min(pct, 100) : 0;
     const color = pctColor(pct);
