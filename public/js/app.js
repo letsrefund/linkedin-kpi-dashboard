@@ -144,7 +144,6 @@ function renderKpiGrid() {
   if (!state.dashboard) return;
   const acc = state.dashboard.accounts[state.activeAccount];
   const q   = state.activeQuarter;
-  const isCurrentQ = q <= state.dashboard.current_quarter;
   const grid = document.getElementById('kpi-grid');
   const meta = document.getElementById('account-meta');
 
@@ -152,7 +151,11 @@ function renderKpiGrid() {
 
   if (!grid) return;
   grid.innerHTML = acc.kpis.map(kpi => {
-    // Only show IST + progress for the current quarter
+    // Follower is a running total — always show IST.
+    // All other KPIs are period-specific: only show IST for Q1 (data exists)
+    // and hide for future quarters so Q1 numbers don't bleed into Q2+ views.
+    const isFollower = /follower/i.test(kpi.label);
+    const isCurrentQ = isFollower ? q <= state.dashboard.current_quarter : q === 0;
     const hasData = isCurrentQ && kpi.ist !== null && kpi.ist !== undefined;
     const sollDisplay = kpi.soll_all ? kpi.soll_all[q] : '—';
     const sollNum     = kpi.soll_raw ? kpi.soll_raw[q] : null;
