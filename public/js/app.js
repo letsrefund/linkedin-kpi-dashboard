@@ -107,11 +107,6 @@ function renderOverview() {
   if (!state.dashboard) return;
   const { accounts, current_quarter } = state.dashboard;
 
-  // Set default quarter from server on first load
-  if (state.activeQuarter === 0 && current_quarter !== undefined) {
-    state.activeQuarter = current_quarter;
-  }
-
   renderQuarterToggle();
   renderAccountTabs(accounts);
   renderKpiGrid();
@@ -149,7 +144,7 @@ function renderKpiGrid() {
   if (!state.dashboard) return;
   const acc = state.dashboard.accounts[state.activeAccount];
   const q   = state.activeQuarter;
-  const isCurrentQ = q === state.dashboard.current_quarter;
+  const isCurrentQ = q <= state.dashboard.current_quarter;
   const grid = document.getElementById('kpi-grid');
   const meta = document.getElementById('account-meta');
 
